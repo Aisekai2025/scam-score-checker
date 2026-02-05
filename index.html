@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CitiCo Scam Score Checker</title>
+
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#4c8bf5">
+
+  <style>
+    body {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 24px;
+      font-family: "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background: #fafafa;
+      color: #333;
+      line-height: 1.6;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 8px;
+      font-size: 22px;
+      font-weight: 600;
+      color: #444;
+    }
+
+    .brand-sub {
+      text-align: center;
+      font-size: 12px;
+      color: #777;
+      margin-bottom: 20px;
+    }
+
+    textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 14px;
+      font-size: 16px;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      background: #fff;
+      outline: none;
+      transition: border 0.2s;
+    }
+
+    textarea:focus {
+      border: 1px solid #8bb7ff;
+      box-shadow: 0 0 4px rgba(100, 150, 255, 0.3);
+    }
+
+    button {
+      padding: 12px 18px;
+      font-size: 16px;
+      margin: 10px 5px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    #howto-btn {
+      background: #e0e7ff;
+      color: #3b4cca;
+    }
+
+    #check-btn {
+      background: #4c8bf5;
+      color: white;
+    }
+
+    #clear-btn {
+      background: #ddd;
+      color: #333;
+    }
+
+    button:hover {
+      opacity: 0.85;
+    }
+
+    #result {
+      margin-top: 24px;
+      padding: 18px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid #eee;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+      white-space: pre-wrap;
+      line-height: 1.4;
+      opacity: 1;
+    }
+
+    /* 結果の色バリエーション（濃淡調整版） */
+    .result-danger {
+      background: #ffd6d9;
+      border: 1px solid #ff9aa5;
+    }
+
+    .result-warning {
+      background: #ffe3c4;
+      border: 1px solid #ffb97a;
+    }
+
+    .result-caution {
+      background: #fff3b8;
+      border: 1px solid #ffe27a;
+    }
+
+    .result-safe {
+      background: #dff5eb;
+      border: 1px solid #a8e4c8;
+    }
+
+    /* 危険度バー */
+    .score-bar-wrap {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: #eee;
+      overflow: hidden;
+      margin: 6px 0 12px;
+    }
+    .score-bar {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.4s ease-out, background 0.3s;
+    }
+
+    /* フェードアウト */
+    .fade-out {
+      animation: fadeOutSoft 0.4s ease-out forwards;
+    }
+
+    @keyframes fadeOutSoft {
+      0% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    /* モーダル背景 */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 10;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.4);
+    }
+
+    /* モーダルの中身 */
+    .modal-content {
+      background: #fff;
+      margin: 25% auto;
+      padding: 20px;
+      width: 90%;
+      max-width: 400px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      text-align: left;
+    }
+
+    .modal-content h2 {
+      margin-top: 0;
+      font-size: 20px;
+      color: #444;
+    }
+
+    #close-modal {
+      background: #4c8bf5;
+      color: white;
+      width: 100%;
+      margin-top: 16px;
+    }
+
+    /* トップ画面下部のやさしいメッセージ */
+    .comfort-message {
+      position: sticky;
+      bottom: 20px;
+      background: #ffffffcc;
+      padding: 14px 20px;
+      border-radius: 12px;
+      text-align: center;
+      font-size: 18px;
+      color: #555;
+      line-height: 1.8;
+      font-weight: 500;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      backdrop-filter: blur(6px);
+      margin-top: 40px;
+      opacity: 0;
+      animation: fadeInSoft 1s ease-out forwards;
+    }
+
+    /* フェードイン */
+    @keyframes fadeInSoft {
+      0% { opacity: 0; transform: translateY(10px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 注意文 */
+    .gentle-note {
+      background: #f0f4ff;
+      color: #4a5a8a;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 15px;
+      margin-bottom: 14px;
+      line-height: 1.6;
+      text-align: center;
+      opacity: 0;
+      animation: fadeInSoft 0.8s ease-out forwards;
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      font-size: 11px;
+      color: #777;
+      line-height: 1.5;
+      text-align: left;
+    }
+
+    .footer-brand {
+      margin-top: 8px;
+      font-size: 11px;
+      color: #999;
+      text-align: center;
+    }
+
+    .link-small {
+      font-size: 12px;
+      text-align: right;
+      margin-top: 6px;
+    }
+
+    .link-small a {
+      color: #4c8bf5;
+      text-decoration: none;
+    }
+
+    .link-small a:hover {
+      text-decoration: underline;
+    }
+
+    /* スマホ最適化 */
+    @media (max-width: 480px) {
+      body { padding: 16px; }
+      textarea { font-size: 15px; padding: 12px; }
+      button { margin: 8px 4px; padding: 10px 14px; font-size: 15px; }
+      #result { padding: 14px; font-size: 15px; }
+      .comfort-message { font-size: 16px; padding: 12px 16px; }
+      .gentle-note { font-size: 14px; padding: 8px 12px; }
+    }
+  </style>
+</head>
+
+<body>
+  <h1>CitiCo Scam Score Checker</h1>
+  <div class="brand-sub">Citizen × Co-creation × Company</div>
+
+  <button id="howto-btn">使い方</button>
+
+  <div class="gentle-note">
+    メール文をコピーするときは、URLを誤って開かないように<br>
+    気をつけてくださいね。
+  </div>
+
+  <textarea id="input" placeholder="ここに文章を貼り付けてください（最大3000文字）" rows="8"></textarea>
+  <div class="link-small">
+    <a href="sample.html" target="_blank">テスト用サンプル文を見る</a>
+  </div>
+
+  <button id="check-btn">チェックする</button>
+  <button id="clear-btn">クリア</button>
+
+  <div id="result"></div>
+
+  <!-- トップ画面下部のメッセージ -->
+  <div class="comfort-message">
+    不安なときは<br>
+    ひとりで抱え込まず<br>
+    誰かに相談してください
+  </div>
+
+  <!-- 使い方モーダル -->
+  <div id="howto-modal" class="modal">
+    <div class="modal-content">
+      <h2>このアプリの使い方</h2>
+      <p>1. 怪しいと思った文章をコピーします。</p>
+      <p>2. このアプリに貼り付けます。</p>
+      <p>3. 「チェックする」を押すと、危険スコアと理由が表示されます。</p>
+      <p>※本アプリの判定は参考情報です。最終的な判断はご自身でご確認ください。</p>
+      <p>※入力された文章は保存されません。</p>
+      <button id="close-modal">閉じる</button>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    ※本アプリの判定は参考情報です。最終的な判断はご自身でご確認ください。<br>
+    ※入力された文章は保存されません。
+  </div>
+  <div class="footer-brand">
+    © CitiCoPROJECT
+  </div>
+
+  <script>
+    // PWA登録
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('service-worker.js');
+      });
+    }
+
+    // モーダル制御
+    const modal = document.getElementById("howto-modal");
+    const howtoBtn = document.getElementById("howto-btn");
+    const closeBtn = document.getElementById("close-modal");
+
+    howtoBtn.onclick = () => modal.style.display = "block";
+    closeBtn.onclick = () => modal.style.display = "none";
+    window.onclick = (e) => { if (e.target === modal) modal.style.display = "none"; };
+
+    // 判定ロジック
+    document.getElementById("check-btn").onclick = () => {
+      const inputEl = document.getElementById("input");
+      const text = inputEl.value;
+      const result = document.getElementById("result");
+
+      // 文字数制限
+      if (text.length > 3000) {
+        result.textContent = "文章が長すぎます（最大3000文字まで）。少し短くしてから再度お試しください。";
+        return;
+      }
+
+      if (!text.trim()) {
+        result.textContent = "文章が入力されていません。";
+        return;
+      }
+
+      // URL無効化
+      const sanitizedText = text.replace(
+        /(https?:\/\/[^\s]+)/g,
+        "$1（※リンク無効）"
+      );
+
+      let score = 0;
+      let reasons = [];
+
+      const patterns = [
+        { word: "至急", point: 20, reason: "緊急性を煽る表現があります。" },
+        { word: "未払い", point: 20, reason: "支払いを急かす表現があります。" },
+        { word: "アカウント", point: 15, reason: "アカウント関連の不安を煽る内容です。" },
+        { word: "停止", point: 15, reason: "サービス停止を匂わせる表現があります。" },
+        { word: "リンク", point: 20, reason: "リンクを踏ませようとしています。" },
+        { word: "こちら", point: 10, reason: "誘導リンクの可能性があります。" },
+        { word: "確認", point: 10, reason: "確認を促す詐欺の典型表現です。" }
+      ];
+
+      patterns.forEach(p => {
+        if (sanitizedText.includes(p.word)) {
+          score += p.point;
+          reasons.push(p.reason);
+        }
+      });
+
+      if (score > 100) score = 100;
+
+      // アイコン＋カテゴリ
+      let category = "";
+      let icon = "";
+
+      if (score >= 80) {
+        category = "🎭 なりすまし型";
+        icon = "🎭";
+      } else if (score >= 60) {
+        category = "⚠️ 注意が必要なメッセージ";
+        icon = "⚠️";
+      } else if (score >= 40) {
+        category = "🔍 不審な可能性あり";
+        icon = "🔍";
+      } else {
+        category = "🔐 比較的安全";
+        icon = "🔐";
+      }
+
+      const reasonText = reasons.length > 0
+        ? reasons.join("<br>")
+        : "特に危険な特徴は検出されませんでした。";
+
+      // クラスリセット
+      result.className = "";
+
+      if (score >= 80) result.classList.add("result-danger");
+      else if (score >= 60) result.classList.add("result-warning");
+      else if (score >= 40) result.classList.add("result-caution");
+      else result.classList.add("result-safe");
+
+      // 危険度バーの色と幅
+      let barColor = "#4c8bf5";
+      if (score >= 80) barColor = "#e53935";
+      else if (score >= 60) barColor = "#fb8c00";
+      else if (score >= 40) barColor = "#fdd835";
+      else barColor = "#43a047";
+
+      const barHtml = `
+        <div class="score-bar-wrap">
+          <div class="score-bar" id="score-bar" style="background:${barColor}; width:0%;"></div>
+        </div>
+      `;
+
+      result.innerHTML =
+        `<div style="font-size:20px; margin-bottom:6px;">${icon} ${category}</div>
+         危険スコア：${score}点
+         ${barHtml}
+         理由：<br>${reasonText}<br><br>
+         <div style="text-align:center; margin-top:10px;">
+           不安なときは、ひとりで抱え込まず<br>
+           誰かに相談してください。
+         </div>`;
+
+      // バーをアニメーションさせる
+      const barEl = document.getElementById("score-bar");
+      if (barEl) {
+        requestAnimationFrame(() => {
+          barEl.style.width = score + "%";
+        });
+      }
+    };
+
+    // クリアボタン（ふわっと消える）
+    document.getElementById("clear-btn").onclick = () => {
+      const input = document.getElementById("input");
+      const result = document.getElementById("result");
+
+      input.value = "";
+
+      result.classList.add("fade-out");
+      setTimeout(() => {
+        result.innerHTML = "";
+        result.className = "";
+      }, 400);
+    };
+  </script>
+</body>
+</html>
